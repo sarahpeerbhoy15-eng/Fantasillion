@@ -1,0 +1,16 @@
+[
+  {
+    "id": "professor-1",
+    "prompt": "Name a Hogwarts professor.",
+    "answers": [
+      { "name": "Albus Dumbledore", "aliases": ["dumbledore", "professor dumbledore"], "points": 10 },
+      { "name": "Severus Snape", "aliases": ["snape", "professor snape"], "points": 12 },
+      { "name": "Minerva McGonagall", "aliases": ["mcgonagall", "professor mcgonagall"], "points": 25 },
+      { "name": "Remus Lupin", "aliases": ["lupin", "professor lupin"], "points": 30 },
+      { "name": "Filius Flitwick", "aliases": ["flitwick", "professor flitwick"], "points": 55 },
+      { "name": "Pomona Sprout", "aliases": ["sprout", "professor sprout"], "points": 60 },
+      { "name": "Aurora Sinistra", "aliases": ["sinistra", "professor sinistra"], "points": 85 },
+      { "name": "Silvanus Kettleburn", "aliases": ["kettleburn", "professor kettleburn"], "points": 100 }
+    ]
+  }
+]

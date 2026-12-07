@@ -12,5 +12,96 @@
       { "name": "Aurora Sinistra", "aliases": ["sinistra", "professor sinistra"], "points": 85 },
       { "name": "Silvanus Kettleburn", "aliases": ["kettleburn", "professor kettleburn"], "points": 100 }
     ]
+  },
+  {
+    "id": "spell-1",
+    "prompt": "Name a spell.",
+    "answers": [
+      { "name": "Expelliarmus", "aliases": [], "points": 10 },
+      { "name": "Expecto Patronum", "aliases": ["patronus charm"], "points": 12 },
+      { "name": "Lumos", "aliases": [], "points": 20 },
+      { "name": "Wingardium Leviosa", "aliases": [], "points": 20 },
+      { "name": "Riddikulus", "aliases": [], "points": 45 },
+      { "name": "Alohomora", "aliases": [], "points": 30 },
+      { "name": "Reparo", "aliases": [], "points": 65 },
+      { "name": "Sectumsempra", "aliases": [], "points": 40 },
+      { "name": "Muffliato", "aliases": [], "points": 80 },
+      { "name": "Langlock", "aliases": [], "points": 100 }
+    ]
+  },
+  {
+    "id": "creature-1",
+    "prompt": "Name a magical creature.",
+    "answers": [
+      { "name": "Dragon", "aliases": ["dragons"], "points": 10 },
+      { "name": "Hippogriff", "aliases": ["buckbeak"], "points": 25 },
+      { "name": "Basilisk", "aliases": [], "points": 20 },
+      { "name": "Thestral", "aliases": ["thestrals"], "points": 40 },
+      { "name": "Niffler", "aliases": [], "points": 55 },
+      { "name": "Boggart", "aliases": [], "points": 35 },
+      { "name": "Bowtruckle", "aliases": ["bowtruckles"], "points": 80 },
+      { "name": "Grindylow", "aliases": ["grindylows"], "points": 90 },
+      { "name": "Nundu", "aliases": [], "points": 100 }
+    ]
+  },
+  {
+    "id": "character-1",
+    "prompt": "Name a character from the books.",
+    "answers": [
+      { "name": "Harry Potter", "aliases": ["harry"], "points": 5 },
+      { "name": "Hermione Granger", "aliases": ["hermione"], "points": 8 },
+      { "name": "Rubeus Hagrid", "aliases": ["hagrid"], "points": 15 },
+      { "name": "Neville Longbottom", "aliases": ["neville"], "points": 30 },
+      { "name": "Luna Lovegood", "aliases": ["luna"], "points": 25 },
+      { "name": "Argus Filch", "aliases": ["filch"], "points": 45 },
+      { "name": "Cedric Diggory", "aliases": ["cedric"], "points": 40 },
+      { "name": "Dobby", "aliases": [], "points": 20 },
+      { "name": "Ernie Macmillan", "aliases": ["ernie"], "points": 90 },
+      { "name": "Mundungus Fletcher", "aliases": ["mundungus", "dung"], "points": 85 }
+    ]
+  },
+  {
+    "id": "potion-1",
+    "prompt": "Name a potion.",
+    "answers": [
+      { "name": "Polyjuice Potion", "aliases": ["polyjuice"], "points": 10 },
+      { "name": "Felix Felicis", "aliases": ["liquid luck"], "points": 20 },
+      { "name": "Veritaserum", "aliases": [], "points": 25 },
+      { "name": "Amortentia", "aliases": ["love potion"], "points": 30 },
+      { "name": "Skele-Gro", "aliases": ["skelegro"], "points": 55 },
+      { "name": "Wolfsbane Potion", "aliases": ["wolfsbane"], "points": 60 },
+      { "name": "Draught of Living Death", "aliases": ["living death"], "points": 70 },
+      { "name": "Wiggenweld Potion", "aliases": ["wiggenweld"], "points": 100 }
+    ]
+  },
+  {
+    "id": "location-1",
+    "prompt": "Name a location in the Wizarding World.",
+    "answers": [
+      { "name": "Hogwarts", "aliases": ["hogwarts school"], "points": 5 },
+      { "name": "Diagon Alley", "aliases": [], "points": 10 },
+      { "name": "Hogsmeade", "aliases": [], "points": 12 },
+      { "name": "Azkaban", "aliases": [], "points": 20 },
+      { "name": "Godric's Hollow", "aliases": ["godrics hollow"], "points": 40 },
+      { "name": "Knockturn Alley", "aliases": [], "points": 35 },
+      { "name": "The Burrow", "aliases": ["burrow"], "points": 25 },
+      { "name": "Little Hangleton", "aliases": [], "points": 85 },
+      { "name": "Nurmengard", "aliases": [], "points": 95 }
+    ]
+  },
+  {
+    "id": "object-1",
+    "prompt": "Name an object used in magic.",
+    "answers": [
+      { "name": "Wand", "aliases": ["wands"], "points": 5 },
+      { "name": "Broomstick", "aliases": ["broom", "nimbus 2000", "firebolt"], "points": 10 },
+      { "name": "Sorting Hat", "aliases": [], "points": 15 },
+      { "name": "Invisibility Cloak", "aliases": ["cloak of invisibility"], "points": 15 },
+      { "name": "Time-Turner", "aliases": ["time turner"], "points": 30 },
+      { "name": "Pensieve", "aliases": [], "points": 40 },
+      { "name": "Remembrall", "aliases": [], "points": 60 },
+      { "name": "Deluminator", "aliases": ["put-outer", "put outer"], "points": 70 },
+      { "name": "Sneakoscope", "aliases": [], "points": 95 }
+    ]
   }
 ]

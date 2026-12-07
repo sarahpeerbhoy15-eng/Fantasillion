@@ -3,6 +3,9 @@ import type { Question } from '../types';
 import { findAnswer } from '../engine/validator';
 import { scoreMatch } from '../engine/scoring';
 import Timer from './Timer';
+import Reveal from './Reveal';
+import type { Tier } from '../engine/scoring';
+import Scene from './Scene';
 
 type GameProps = {
   questions: Question[];
@@ -20,6 +23,7 @@ function Game({ questions }: GameProps) {
   const [input, setInput] = useState('');
   const [message, setMessage] = useState('');
   const [results, setResults] = useState<Result[]>([]);
+  const [reveal, setReveal] = useState<{ answerName: string; tier: Tier } | null>(null);
 
   const finished = index >= questions.length;
   const total = results.reduce((sum, r) => sum + r.points, 0);
@@ -43,51 +47,101 @@ function Game({ questions }: GameProps) {
     const question = questions[index];
     const match = findAnswer(question, input);
     if (match) {
-      const tier = scoreMatch(match.rank, question.answers.length);
-      recordResult(match.answer.name, tier.name, tier.points);
-    } else {
+  const tier = scoreMatch(match.rank, question.answers.length);
+  setReveal({ answerName: match.answer.name, tier });
+} else {
       setMessage('Not a recognised answer. Try again or skip.');
     }
   }
 
-  if (finished) {
+      if (finished) {
     return (
-      <section className="game">
-        <h2>Your Dive Is Complete</h2>
-        <p className="total">{total} points</p>
-        <ul>
-          {results.map((r) => (
-            <li key={r.questionId}>
-              {r.answerName ?? 'Skipped'} · {r.tierName ?? 'Miss'} · {r.points}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <>
+        <Scene depth={total * 10} />
+        <section className="card">
+          <p className="kicker">The dive is complete</p>
+          <h2 className="prompt">{total} points</h2>
+          <ul className="results">
+            {results.map((r) => (
+              <li key={r.questionId}>
+                <span className="result-answer">{r.answerName ?? 'Passed'}</span>
+                <span className="result-tier">{r.tierName ?? 'Miss'}</span>
+                <span className="result-points">{r.points}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </>
+    );
+  }
+
+  if (reveal) {
+    return (
+      <>
+        <Scene depth={total * 10} />
+        <Reveal
+          answerName={reveal.answerName}
+          tier={reveal.tier}
+          startDepth={total * 10}
+          onContinue={() => {
+            recordResult(reveal.answerName, reveal.tier.name, reveal.tier.points);
+            setReveal(null);
+          }}
+        />
+      </>
     );
   }
 
   return (
-    <section className="game">
-      <p>
-        Question {index + 1} of {questions.length}
-      </p>
-      <h2>{questions[index].prompt}</h2>
-      <Timer
-  key={index}
-  seconds={25}
-  onExpire={() => recordResult(null, null, 0)}
-/>
-      <input
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-        placeholder="Type your answer..."
-      />
-      <button onClick={handleSubmit}>Submit</button>
-      <button onClick={() => recordResult(null, null, 0)}>Skip</button>
-      <p>{message}</p>
-      <p>Score so far: {total}</p>
-    </section>
+    <>
+      <Scene depth={total * 10} />
+      <section className="card">
+        <header className="hud">
+          <div className="pips">
+            {questions.map((q, i) => (
+              <span
+                key={q.id}
+                className={
+                  i < index ? 'pip pip-done' : i === index ? 'pip pip-now' : 'pip'
+                }
+              />
+            ))}
+          </div>
+          <p className="score">Score {total}</p>
+        </header>
+
+        <p className="kicker">
+          Question {index + 1} of {questions.length}
+        </p>
+        <h2 className="prompt">{questions[index].prompt}</h2>
+
+        <Timer
+          key={index}
+          seconds={25}
+          onExpire={() => recordResult(null, null, 0)}
+        />
+
+        <div className="answer-row">
+          <input
+            className="answer-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+            placeholder="Type your answer..."
+            autoFocus
+          />
+          <button className="begin-button" onClick={handleSubmit}>
+            Submit
+          </button>
+        </div>
+
+        <p className="message">{message}</p>
+
+        <button className="ghost" onClick={() => recordResult(null, null, 0)}>
+          Pass
+        </button>
+      </section>
+    </>
   );
 }
 

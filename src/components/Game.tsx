@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Question } from '../types';
 import { findAnswer } from '../engine/validator';
 import { scoreMatch } from '../engine/scoring';
+import Timer from './Timer';
 
 type GameProps = {
   questions: Question[];
@@ -71,6 +72,11 @@ function Game({ questions }: GameProps) {
         Question {index + 1} of {questions.length}
       </p>
       <h2>{questions[index].prompt}</h2>
+      <Timer
+  key={index}
+  seconds={25}
+  onExpire={() => recordResult(null, null, 0)}
+/>
       <input
         value={input}
         onChange={(e) => setInput(e.target.value)}

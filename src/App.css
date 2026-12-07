@@ -56,3 +56,14 @@ main {
   transform: translateY(-2px);
   box-shadow: 0 0 16px rgba(230, 198, 90, 0.6);
 }
+
+.timer {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+.timer-low {
+  color: #ff6b6b;
+}

@@ -1,11 +1,10 @@
 export type Answer = {
-  name: string;       // the official answer, e.g. "Filius Flitwick"
-  aliases: string[];  // other accepted spellings, e.g. "Flitwick"
-  points: number;     // 10 = very common, 100 = very rare
+  name: string;       // official answer, e.g. "Filius Flitwick"
+  aliases: string[];  // other accepted spellings
 };
 
 export type Question = {
   id: string;
   prompt: string;
-  answers: Answer[];
+  answers: Answer[];  // ordered: most popular first, rarest last
 };

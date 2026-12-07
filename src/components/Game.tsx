@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Question } from '../types';
 import { findAnswer } from '../engine/validator';
+import { scoreMatch } from '../engine/scoring';
 
 type GameProps = {
   questions: Question[];
@@ -9,6 +10,7 @@ type GameProps = {
 type Result = {
   questionId: string;
   answerName: string | null;
+  tierName: string | null;
   points: number;
 };
 
@@ -21,18 +23,27 @@ function Game({ questions }: GameProps) {
   const finished = index >= questions.length;
   const total = results.reduce((sum, r) => sum + r.points, 0);
 
-  function recordResult(answerName: string | null, points: number) {
+  function recordResult(
+    answerName: string | null,
+    tierName: string | null,
+    points: number
+  ) {
     const question = questions[index];
-    setResults([...results, { questionId: question.id, answerName, points }]);
+    setResults([
+      ...results,
+      { questionId: question.id, answerName, tierName, points },
+    ]);
     setIndex(index + 1);
     setInput('');
     setMessage('');
   }
 
   function handleSubmit() {
-    const match = findAnswer(questions[index], input);
+    const question = questions[index];
+    const match = findAnswer(question, input);
     if (match) {
-      recordResult(match.name, match.points);
+      const tier = scoreMatch(match.rank, question.answers.length);
+      recordResult(match.answer.name, tier.name, tier.points);
     } else {
       setMessage('Not a recognised answer. Try again or skip.');
     }
@@ -46,7 +57,7 @@ function Game({ questions }: GameProps) {
         <ul>
           {results.map((r) => (
             <li key={r.questionId}>
-              {r.answerName ?? 'Skipped'}: {r.points}
+              {r.answerName ?? 'Skipped'} · {r.tierName ?? 'Miss'} · {r.points}
             </li>
           ))}
         </ul>
@@ -67,7 +78,7 @@ function Game({ questions }: GameProps) {
         placeholder="Type your answer..."
       />
       <button onClick={handleSubmit}>Submit</button>
-      <button onClick={() => recordResult(null, 0)}>Skip</button>
+      <button onClick={() => recordResult(null, null, 0)}>Skip</button>
       <p>{message}</p>
       <p>Score so far: {total}</p>
     </section>

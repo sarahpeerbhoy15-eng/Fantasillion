@@ -1,63 +1,72 @@
 import { useEffect, useState } from 'react';
 import { TIERS } from '../engine/scoring';
 import type { Tier } from '../engine/scoring';
+import { PX_PER_METRE } from '../constants';
 
 type RevealProps = {
   answerName: string;
   tier: Tier;
-  startDepth: number;
   onContinue: () => void;
 };
 
-const PX_PER_METRE = 0.4;
-
-function Reveal({ answerName, tier, startDepth, onContinue }: RevealProps) {
+function Reveal({ answerName, tier, onContinue }: RevealProps) {
+  const [phase, setPhase] = useState<'sinking' | 'result'>('sinking');
   const [sunk, setSunk] = useState(false);
 
   useEffect(() => {
-    const id = setTimeout(() => setSunk(true), 150);
-    return () => clearTimeout(id);
+    const drop = setTimeout(() => setSunk(true), 150);
+    const done = setTimeout(() => setPhase('result'), 2600);
+    return () => {
+      clearTimeout(drop);
+      clearTimeout(done);
+    };
   }, []);
 
   const gain = tier.points * 10;
-  const targetY = gain * PX_PER_METRE;
+
+  if (phase === 'result') {
+    return (
+      <div className="stage">
+        <p className="kicker">You reached</p>
+        <h2 className="result-tier-name">{tier.name}</h2>
+        <p className="result-answer-name">“{answerName}”</p>
+        <p className="reveal-gain">
+          +{tier.points} pts · sink {gain} m
+        </p>
+        <p className="tier-comment">{tier.line}</p>
+        <button className="begin-button" onClick={onContinue}>
+          Descend ▼
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <section className="card reveal">
-      <p className="kicker">{tier.name}</p>
-
-      <div className="reveal-water">
-        {TIERS.map((t) => (
-          <div
-            key={t.name}
-            className={t.name === tier.name ? 'tier-line tier-hit' : 'tier-line'}
-            style={{ top: t.points * 10 * PX_PER_METRE }}
-          >
-            <span>
-              {t.name} · {t.points}
-            </span>
-          </div>
-        ))}
-
+    <div className="sink-layer">
+      {TIERS.map((t) => (
         <div
-          className="sinker"
-          style={{ transform: `translate(-50%, ${sunk ? targetY : 0}px)` }}
+          key={t.name}
+          className={t.name === tier.name ? 'tier-line tier-hit' : 'tier-line'}
+          style={{
+            top: `calc(var(--marker-y) + ${t.points * 10 * PX_PER_METRE}px)`,
+          }}
         >
-          “{answerName}”
+          <span>
+            {t.name} · {t.points}
+          </span>
         </div>
+      ))}
+
+      <div
+        className="sinker"
+        style={{
+          top: 'var(--marker-y)',
+          transform: `translate(-50%, ${sunk ? gain * PX_PER_METRE : 0}px)`,
+        }}
+      >
+        “{answerName}”
       </div>
-
-      <p className="reveal-gain">
-        +{tier.points} pts · sink {gain} m
-      </p>
-      <p className="reveal-depth">
-        {startDepth} m → {startDepth + gain} m
-      </p>
-
-      <button className="begin-button" onClick={onContinue}>
-        Descend ▼
-      </button>
-    </section>
+    </div>
   );
 }
 

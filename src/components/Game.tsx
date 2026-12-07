@@ -2,9 +2,9 @@ import { useState } from 'react';
 import type { Question } from '../types';
 import { findAnswer } from '../engine/validator';
 import { scoreMatch } from '../engine/scoring';
+import type { Tier } from '../engine/scoring';
 import Timer from './Timer';
 import Reveal from './Reveal';
-import type { Tier } from '../engine/scoring';
 import Scene from './Scene';
 
 type GameProps = {
@@ -47,18 +47,27 @@ function Game({ questions }: GameProps) {
     const question = questions[index];
     const match = findAnswer(question, input);
     if (match) {
-  const tier = scoreMatch(match.rank, question.answers.length);
-  setReveal({ answerName: match.answer.name, tier });
-} else {
-      setMessage('Not a recognised answer. Try again or skip.');
+      const tier = scoreMatch(match.rank, question.answers.length);
+      setReveal({ answerName: match.answer.name, tier });
+    } else {
+      setMessage('Not a recognised answer. Try again or pass.');
     }
   }
 
-      if (finished) {
+  const scene = (
+    <Scene
+      depth={total * 10}
+      score={total}
+      step={index}
+      steps={questions.length}
+    />
+  );
+
+  if (finished) {
     return (
       <>
-        <Scene depth={total * 10} />
-        <section className="card">
+        {scene}
+        <div className="stage">
           <p className="kicker">The dive is complete</p>
           <h2 className="prompt">{total} points</h2>
           <ul className="results">
@@ -70,7 +79,7 @@ function Game({ questions }: GameProps) {
               </li>
             ))}
           </ul>
-        </section>
+        </div>
       </>
     );
   }
@@ -78,11 +87,10 @@ function Game({ questions }: GameProps) {
   if (reveal) {
     return (
       <>
-        <Scene depth={total * 10} />
+        {scene}
         <Reveal
           answerName={reveal.answerName}
           tier={reveal.tier}
-          startDepth={total * 10}
           onContinue={() => {
             recordResult(reveal.answerName, reveal.tier.name, reveal.tier.points);
             setReveal(null);
@@ -94,26 +102,10 @@ function Game({ questions }: GameProps) {
 
   return (
     <>
-      <Scene depth={total * 10} />
-      <section className="card">
-        <header className="hud">
-          <div className="pips">
-            {questions.map((q, i) => (
-              <span
-                key={q.id}
-                className={
-                  i < index ? 'pip pip-done' : i === index ? 'pip pip-now' : 'pip'
-                }
-              />
-            ))}
-          </div>
-          <p className="score">Score {total}</p>
-        </header>
-
-        <p className="kicker">
-          Question {index + 1} of {questions.length}
-        </p>
+      {scene}
+      <div className="stage">
         <h2 className="prompt">{questions[index].prompt}</h2>
+        <p className="hint">▼ the rarer the answer, the deeper it sinks ▼</p>
 
         <Timer
           key={index}
@@ -140,7 +132,7 @@ function Game({ questions }: GameProps) {
         <button className="ghost" onClick={() => recordResult(null, null, 0)}>
           Pass
         </button>
-      </section>
+      </div>
     </>
   );
 }

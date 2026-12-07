@@ -337,3 +337,18 @@ main {
   .ruler-track, .sinker { transition: none; }
   .stage, .timer-low { animation: none; }
 }
+
+.miss .result-tier-name { color: #7a6a43; }
+.miss-dash {
+  font-size: 2rem;
+  color: #7a6a43;
+  margin: 0.25rem 0;
+}
+.top-answer {
+  margin-bottom: 1.5rem;
+  color: var(--ink);
+}
+.top-answer strong {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+}

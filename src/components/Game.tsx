@@ -5,6 +5,7 @@ import { scoreMatch } from '../engine/scoring';
 import type { Tier } from '../engine/scoring';
 import Timer from './Timer';
 import Reveal from './Reveal';
+import Miss from './Miss';
 import Scene from './Scene';
 
 type GameProps = {
@@ -24,6 +25,7 @@ function Game({ questions }: GameProps) {
   const [message, setMessage] = useState('');
   const [results, setResults] = useState<Result[]>([]);
   const [reveal, setReveal] = useState<{ answerName: string; tier: Tier } | null>(null);
+  const [miss, setMiss] = useState<'timeout' | 'pass' | null>(null);
 
   const finished = index >= questions.length;
   const total = results.reduce((sum, r) => sum + r.points, 0);
@@ -100,6 +102,22 @@ function Game({ questions }: GameProps) {
     );
   }
 
+  if (miss) {
+    return (
+      <>
+        {scene}
+        <Miss
+          reason={miss}
+          topAnswer={questions[index].answers[0].name}
+          onContinue={() => {
+            recordResult(null, null, 0);
+            setMiss(null);
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <>
       {scene}
@@ -110,7 +128,7 @@ function Game({ questions }: GameProps) {
         <Timer
           key={index}
           seconds={25}
-          onExpire={() => recordResult(null, null, 0)}
+          onExpire={() => setMiss('timeout')}
         />
 
         <div className="answer-row">
@@ -129,7 +147,7 @@ function Game({ questions }: GameProps) {
 
         <p className="message">{message}</p>
 
-        <button className="ghost" onClick={() => recordResult(null, null, 0)}>
+        <button className="ghost" onClick={() => setMiss('pass')}>
           Pass
         </button>
       </div>

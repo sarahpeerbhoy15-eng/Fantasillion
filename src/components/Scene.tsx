@@ -26,7 +26,8 @@ const ZONES = [
   { name: 'The Deep', from: 6000 },
 ];
 
-const TICKS = Array.from({ length: MAX_DEPTH / 100 + 1 }, (_, i) => i * 100);
+// A tick every 25 m: long every 500, labelled every 100.
+const TICKS = Array.from({ length: MAX_DEPTH / 25 + 1 }, (_, i) => i * 25);
 
 function useCountTo(target: number, ms: number) {
   const [shown, setShown] = useState(target);
@@ -103,13 +104,13 @@ function Scene({ depth, camGain, score, step, steps, lines, sinking }: SceneProp
             className="tier-world"
             style={{ transform: `translateY(${-camPx}px)`, ...glide }}
           >
-            {lines.map((t) => (
+            {lines.map((t, i) => (
               <div
                 key={t.name}
                 className={t.hit ? 'tier-line tier-hit' : 'tier-line'}
                 style={{ top: (depth + t.points * 10) * PX_PER_METRE }}
               >
-                <span>
+                <span style={{ animationDelay: `${i * -0.9}s` }}>
                   {t.name} · {t.points}
                 </span>
               </div>
@@ -126,10 +127,16 @@ function Scene({ depth, camGain, score, step, steps, lines, sinking }: SceneProp
           {TICKS.map((m) => (
             <div
               key={m}
-              className={m % 500 === 0 ? 'tick tick-major' : 'tick'}
+              className={
+                m % 500 === 0
+                  ? 'tick tick-major'
+                  : m % 100 === 0
+                  ? 'tick tick-mid'
+                  : 'tick'
+              }
               style={{ top: m * PX_PER_METRE }}
             >
-              {m % 500 === 0 && <span>{m} m</span>}
+              {m % 100 === 0 && <span>{m} m</span>}
             </div>
           ))}
         </div>

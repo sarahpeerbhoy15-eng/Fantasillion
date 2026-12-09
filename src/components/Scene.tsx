@@ -1,32 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_DEPTH, PX_PER_METRE, SINK_MS, STEP_MS } from '../constants';
+import World from './World';
 
 export type SceneLine = { name: string; points: number; hit: boolean };
 
 type SceneProps = {
-  depth: number;    // depth already earned (metres)
-  camGain: number;  // extra metres the camera has travelled while an answer sinks
+  depth: number;
+  camGain: number;
   score: number;
-  step: number;     // 0-based index of the current prompt
-  steps: number;    // total prompts
-  lines: SceneLine[] | null; // tier lines shown while an answer sinks
+  step: number;
+  steps: number;
+  lines: SceneLine[] | null;
   sinking: boolean;
 };
 
 const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
 
+// Rename these to match what you drew in each band.
 const ZONES = [
-  { name: 'The Great Hall', from: 0 },
-  { name: 'Castle Corridors', from: 500 },
-  { name: 'The Dungeons', from: 1500 },
-  { name: 'Hidden Passages', from: 3000 },
-  { name: 'Gringotts Vaults', from: 4500 },
-  { name: 'Chamber of Secrets', from: 6000 },
+  { name: 'The Clouds', from: 0 },
+  { name: 'Creature Skies', from: 1000 },
+  { name: 'Tower Tops', from: 2000 },
+  { name: 'Hogwarts', from: 3000 },
+  { name: 'The Grounds', from: 4000 },
+  { name: 'The Black Lake', from: 5000 },
+  { name: 'The Deep', from: 6000 },
 ];
 
 const TICKS = Array.from({ length: MAX_DEPTH / 100 + 1 }, (_, i) => i * 100);
 
-// Counts a number up or down so the readout moves with the camera.
 function useCountTo(target: number, ms: number) {
   const [shown, setShown] = useState(target);
   const shownRef = useRef(target);
@@ -64,7 +66,9 @@ function Scene({ depth, camGain, score, step, steps, lines, sinking }: SceneProp
   const glide = { transition: `transform ${ms}ms ${EASE}` };
 
   return (
-    <div className="parchment">
+    <div className="scene">
+      <World camDepth={camDepth} ms={ms} ease={EASE} />
+
       <header className="scene-hud">
         <div className="hud-box">
           <span className="hud-label">Depth</span>

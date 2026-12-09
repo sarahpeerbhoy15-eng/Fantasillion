@@ -1,10 +1,11 @@
 type MissProps = {
   reason: 'timeout' | 'pass';
   topAnswer: string;
+  isLast: boolean;
   onContinue: () => void;
 };
 
-function Miss({ reason, topAnswer, onContinue }: MissProps) {
+function Miss({ reason, topAnswer, isLast, onContinue }: MissProps) {
   return (
     <div className="stage miss">
       <h2 className="result-tier-name">Nothing landed</h2>
@@ -12,14 +13,14 @@ function Miss({ reason, topAnswer, onContinue }: MissProps) {
       <p className="reveal-gain">+0 pts</p>
       <p className="tier-comment">
         {reason === 'timeout'
-          ? 'The clock beat you to it.'
-          : 'You let that one swim by.'}
+          ? 'The hourglass beat you to it.'
+          : 'You let that one fly by.'}
       </p>
       <p className="top-answer">
         Most said: <strong>{topAnswer}</strong>
       </p>
       <button className="begin-button" onClick={onContinue}>
-        Descend ▼
+        {isLast ? 'Surface ▲' : 'Descend ▼'}
       </button>
     </div>
   );

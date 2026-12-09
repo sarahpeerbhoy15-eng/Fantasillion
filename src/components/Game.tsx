@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Question } from '../types';
 import { findAnswer } from '../engine/validator';
-import { scoreMatch } from '../engine/scoring';
+import { scoreMatch, TIERS } from '../engine/scoring';
 import type { Tier } from '../engine/scoring';
 import Timer from './Timer';
 import Reveal from './Reveal';
@@ -26,8 +26,11 @@ function Game({ questions }: GameProps) {
   const [results, setResults] = useState<Result[]>([]);
   const [reveal, setReveal] = useState<{ answerName: string; tier: Tier } | null>(null);
   const [miss, setMiss] = useState<'timeout' | 'pass' | null>(null);
+  const [camGain, setCamGain] = useState(0);
+  const [landed, setLanded] = useState(false);
 
   const finished = index >= questions.length;
+  const isLast = index === questions.length - 1;
   const total = results.reduce((sum, r) => sum + r.points, 0);
 
   function recordResult(
@@ -56,12 +59,24 @@ function Game({ questions }: GameProps) {
     }
   }
 
+  const lines =
+    reveal && !landed
+      ? TIERS.map((t) => ({
+          name: t.name,
+          points: t.points,
+          hit: t.name === reveal.tier.name,
+        }))
+      : null;
+
   const scene = (
     <Scene
       depth={total * 10}
+      camGain={camGain}
       score={total}
       step={index}
       steps={questions.length}
+      lines={lines}
+      sinking={reveal !== null}
     />
   );
 
@@ -93,9 +108,14 @@ function Game({ questions }: GameProps) {
         <Reveal
           answerName={reveal.answerName}
           tier={reveal.tier}
+          isLast={isLast}
+          onSink={() => setCamGain(reveal.tier.points * 10)}
+          onLanded={() => setLanded(true)}
           onContinue={() => {
             recordResult(reveal.answerName, reveal.tier.name, reveal.tier.points);
             setReveal(null);
+            setCamGain(0);
+            setLanded(false);
           }}
         />
       </>
@@ -109,6 +129,7 @@ function Game({ questions }: GameProps) {
         <Miss
           reason={miss}
           topAnswer={questions[index].answers[0].name}
+          isLast={isLast}
           onContinue={() => {
             recordResult(null, null, 0);
             setMiss(null);
@@ -121,7 +142,7 @@ function Game({ questions }: GameProps) {
   return (
     <>
       {scene}
-      <div className="stage">
+      <div className="stage stage-question" key={index}>
         <h2 className="prompt">{questions[index].prompt}</h2>
         <p className="hint">▼ the rarer the answer, the deeper it sinks ▼</p>
 

@@ -1,24 +1,41 @@
-import { useEffect, useState } from 'react';
-import { TIERS } from '../engine/scoring';
+import { useEffect, useRef, useState } from 'react';
 import type { Tier } from '../engine/scoring';
-import { PX_PER_METRE } from '../constants';
+import { SINK_MS } from '../constants';
 
 type RevealProps = {
   answerName: string;
   tier: Tier;
+  isLast: boolean;
+  onSink: () => void;
+  onLanded: () => void;
   onContinue: () => void;
 };
 
-function Reveal({ answerName, tier, onContinue }: RevealProps) {
+function Reveal({
+  answerName,
+  tier,
+  isLast,
+  onSink,
+  onLanded,
+  onContinue,
+}: RevealProps) {
   const [phase, setPhase] = useState<'sinking' | 'result'>('sinking');
-  const [sunk, setSunk] = useState(false);
+
+  // Keep the latest callbacks without restarting the timers.
+  const callbacks = useRef({ onSink, onLanded });
+  useEffect(() => {
+    callbacks.current = { onSink, onLanded };
+  });
 
   useEffect(() => {
-    const drop = setTimeout(() => setSunk(true), 150);
-    const done = setTimeout(() => setPhase('result'), 2600);
+    const start = setTimeout(() => callbacks.current.onSink(), 200);
+    const land = setTimeout(() => {
+      setPhase('result');
+      callbacks.current.onLanded();
+    }, 200 + SINK_MS + 700);
     return () => {
-      clearTimeout(drop);
-      clearTimeout(done);
+      clearTimeout(start);
+      clearTimeout(land);
     };
   }, []);
 
@@ -35,39 +52,13 @@ function Reveal({ answerName, tier, onContinue }: RevealProps) {
         </p>
         <p className="tier-comment">{tier.line}</p>
         <button className="begin-button" onClick={onContinue}>
-          Descend ▼
+          {isLast ? 'Surface ▲' : 'Descend ▼'}
         </button>
       </div>
     );
   }
 
-  return (
-    <div className="sink-layer">
-      {TIERS.map((t) => (
-        <div
-          key={t.name}
-          className={t.name === tier.name ? 'tier-line tier-hit' : 'tier-line'}
-          style={{
-            top: `calc(var(--marker-y) + ${t.points * 10 * PX_PER_METRE}px)`,
-          }}
-        >
-          <span>
-            {t.name} · {t.points}
-          </span>
-        </div>
-      ))}
-
-      <div
-        className="sinker"
-        style={{
-          top: 'var(--marker-y)',
-          transform: `translate(-50%, ${sunk ? gain * PX_PER_METRE : 0}px)`,
-        }}
-      >
-        “{answerName}”
-      </div>
-    </div>
-  );
+  return <div className="sinker">“{answerName}”</div>;
 }
 
 export default Reveal;

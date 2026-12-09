@@ -16,7 +16,6 @@ type SceneProps = {
 
 const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
 
-// Rename these to match what you drew in each band.
 const ZONES = [
   { name: 'The Clouds', from: 0 },
   { name: 'Creature Skies', from: 1000 },
@@ -99,21 +98,23 @@ function Scene({ depth, camGain, score, step, steps, lines, sinking }: SceneProp
       </header>
 
       {lines && (
-        <div
-          className="tier-world"
-          style={{ transform: `translateY(${-camPx}px)`, ...glide }}
-        >
-          {lines.map((t) => (
-            <div
-              key={t.name}
-              className={t.hit ? 'tier-line tier-hit' : 'tier-line'}
-              style={{ top: (depth + t.points * 10) * PX_PER_METRE }}
-            >
-              <span>
-                {t.name} · {t.points}
-              </span>
-            </div>
-          ))}
+        <div className="tier-zone">
+          <div
+            className="tier-world"
+            style={{ transform: `translateY(${-camPx}px)`, ...glide }}
+          >
+            {lines.map((t) => (
+              <div
+                key={t.name}
+                className={t.hit ? 'tier-line tier-hit' : 'tier-line'}
+                style={{ top: (depth + t.points * 10) * PX_PER_METRE }}
+              >
+                <span>
+                  {t.name} · {t.points}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -133,7 +134,7 @@ function Scene({ depth, camGain, score, step, steps, lines, sinking }: SceneProp
           ))}
         </div>
         <div className="you-marker">
-          <span>🧙 You</span>
+          <span>YOU</span>
         </div>
       </div>
     </div>

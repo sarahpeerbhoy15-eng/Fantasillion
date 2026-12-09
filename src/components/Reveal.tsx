@@ -43,14 +43,16 @@ function Reveal({
 
   if (phase === 'result') {
     return (
-      <div className="stage">
-        <p className="kicker">You reached</p>
-        <h2 className="result-tier-name">{tier.name}</h2>
-        <p className="result-answer-name">“{answerName}”</p>
-        <p className="reveal-gain">
-          +{tier.points} pts · sink {gain} m
-        </p>
-        <p className="tier-comment">{tier.line}</p>
+      <div className="stage stage-float">
+        <div className="float-text">
+          <p className="kicker">You reached</p>
+          <h2 className="result-tier-name">{tier.name}</h2>
+          <p className="result-answer-name">“{answerName}”</p>
+          <p className="reveal-gain">
+            +{tier.points} pts · sink {gain} m
+          </p>
+          <p className="tier-comment">{tier.line}</p>
+        </div>
         <button className="begin-button" onClick={onContinue}>
           {isLast ? 'Surface ▲' : 'Descend ▼'}
         </button>

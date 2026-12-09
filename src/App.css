@@ -1,7 +1,14 @@
 :root {
   --marker-y: 30vh;
-  --ruler-w: 120px;
+  --ruler-w: 100px;
+  --lane-w: 860px;
   --panel: rgba(243, 231, 201, 0.94);
+  --cream: #fff6dc;
+  --pink: #ff6b81;
+  --float-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.7),
+    0 0 14px rgba(0, 0, 0, 0.55),
+    0 0 34px rgba(0, 0, 0, 0.35);
 }
 
 main {
@@ -95,6 +102,7 @@ main {
 /* ---------- HUD ---------- */
 .scene-hud {
   position: absolute;
+  z-index: 3;
   top: 0;
   left: 0;
   right: var(--ruler-w);
@@ -138,7 +146,7 @@ main {
 .pip-done { background: var(--gold); }
 .pip-now { background: var(--midnight); }
 
-/* ---------- Depth ruler ---------- */
+/* ---------- Floating depth scale (no panel) ---------- */
 .ruler-window {
   position: absolute;
   top: 0;
@@ -146,8 +154,19 @@ main {
   bottom: 0;
   width: var(--ruler-w);
   overflow: hidden;
-  border-left: 3px solid var(--gold);
-  background: var(--panel);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+  pointer-events: none;
+}
+.ruler-window::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 14px;
+  width: 2px;
+  background: var(--cream);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75));
 }
 .ruler-track {
   position: absolute;
@@ -158,41 +177,66 @@ main {
 }
 .tick {
   position: absolute;
-  right: 0;
-  width: 14px;
-  border-top: 1px solid #7a6a43;
+  right: 16px;
+  width: 10px;
+  border-top: 2px solid rgba(255, 246, 220, 0.85);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75));
 }
-.tick-major { width: 28px; border-top: 2px solid var(--ink); }
+.tick-major { width: 22px; border-top-color: var(--cream); }
 .tick span {
   position: absolute;
-  right: 34px;
+  right: 30px;
   top: -0.7em;
-  font-size: 0.75rem;
-  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--cream);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
   white-space: nowrap;
 }
 .you-marker {
   position: absolute;
   top: var(--marker-y);
   left: 0;
+  right: 10px;
+  border-top: 2px solid var(--pink);
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.7));
+}
+.you-marker::after {
+  content: '';
+  position: absolute;
   right: 0;
-  border-top: 2px solid #b3261e;
+  top: -7px;
+  border-right: 9px solid var(--pink);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
 }
 .you-marker span {
   position: absolute;
-  left: 0.5rem;
-  top: -1.7rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #b3261e;
+  left: 0.2rem;
+  top: -1.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--pink);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-/* ---------- Tier lines that scroll with the camera ---------- */
+/* ---------- Tier lines: a centred lane, not the full screen ---------- */
+.tier-zone {
+  position: absolute;
+  z-index: 1;
+  top: var(--marker-y);
+  left: calc((100% - var(--ruler-w)) / 2);
+  width: min(var(--lane-w), calc(100% - var(--ruler-w) - 2rem));
+  height: 0;
+  transform: translateX(-50%);
+}
 .tier-world {
   position: absolute;
-  top: var(--marker-y);
+  top: 0;
   left: 0;
-  right: var(--ruler-w);
+  right: 0;
   height: 0;
   will-change: transform;
 }
@@ -205,7 +249,7 @@ main {
 }
 .tier-line span {
   position: absolute;
-  right: 0.75rem;
+  right: 0;
   top: 0.35rem;
   padding: 0.1rem 0.6rem;
   background: var(--panel);
@@ -319,7 +363,56 @@ main {
   50%      { transform: translateX(-50%) rotate(2deg); }
 }
 
-/* ---------- Tier result ---------- */
+/* ---------- Result screens: floating text, no box ---------- */
+.stage-float {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  animation: float-in 0.7s ease-out;
+}
+@keyframes float-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* a very soft darkening behind the words so they stay readable on bright art */
+.stage-float::before {
+  content: '';
+  position: absolute;
+  inset: -3rem -4rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 16, 36, 0.38) 0%,
+    rgba(6, 16, 36, 0.18) 45%,
+    transparent 72%
+  );
+}
+.float-text {
+  margin-bottom: 1.5rem;
+  animation: bob 3.6s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-0.4deg); }
+  50%      { transform: translateY(-9px) rotate(0.4deg); }
+}
+.stage-float .kicker,
+.stage-float .result-tier-name,
+.stage-float .result-answer-name,
+.stage-float .tier-comment,
+.stage-float .top-answer,
+.stage-float .miss-dash {
+  color: var(--cream);
+  text-shadow: var(--float-shadow);
+}
+.stage-float .reveal-gain {
+  color: var(--gold-light);
+  text-shadow: var(--float-shadow);
+}
+.stage-float .tier-comment { margin-bottom: 0; }
+.stage-float .top-answer { margin: 0.75rem 0 0; }
+
 .result-tier-name {
   font-size: clamp(2.6rem, 10vw, 4rem);
   letter-spacing: 0.08em;
@@ -343,7 +436,6 @@ main {
 .tier-comment { font-style: italic; color: #7a6a43; margin-bottom: 1.5rem; }
 
 /* ---------- Miss ---------- */
-.miss .result-tier-name { color: #7a6a43; }
 .miss-dash {
   font-size: 2rem;
   color: #7a6a43;
@@ -369,16 +461,19 @@ main {
 
 /* ---------- Small screens ---------- */
 @media (max-width: 640px) {
-  :root { --ruler-w: 64px; }
-  .tick span { font-size: 0.65rem; right: 32px; }
+  :root { --ruler-w: 70px; }
+  .tick span { font-size: 0.68rem; right: 28px; }
   .hud-value { font-size: 1.3rem; }
   .hud-zone { display: none; }
   .scene-hud { padding: 0.75rem 0.5rem; }
   .hud-box, .pips-wrap { padding: 0.3rem 0.5rem; min-width: 0; }
   .stage { padding: 1.25rem 1rem; }
+  .stage-float { padding: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .world, .tier-world, .ruler-track { transition: none !important; }
-  .stage, .stage-question, .timer-low, .sinker { animation: none; }
+  .stage, .stage-question, .stage-float, .float-text, .timer-low, .sinker {
+    animation: none;
+  }
 }

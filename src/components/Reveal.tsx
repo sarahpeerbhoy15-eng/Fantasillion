@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Tier } from '../engine/scoring';
 import { SINK_MS } from '../constants';
 
@@ -11,6 +12,9 @@ type RevealProps = {
   onContinue: () => void;
 };
 
+const TINT_DELAY = 150;  // when the block turns its tier colour
+const SINK_DELAY = 800;  // when the camera starts following it
+
 function Reveal({
   answerName,
   tier,
@@ -20,6 +24,7 @@ function Reveal({
   onContinue,
 }: RevealProps) {
   const [phase, setPhase] = useState<'sinking' | 'result'>('sinking');
+  const [tinted, setTinted] = useState(false);
 
   // Keep the latest callbacks without restarting the timers.
   const callbacks = useRef({ onSink, onLanded });
@@ -28,23 +33,26 @@ function Reveal({
   });
 
   useEffect(() => {
-    const start = setTimeout(() => callbacks.current.onSink(), 200);
+    const tint = setTimeout(() => setTinted(true), TINT_DELAY);
+    const start = setTimeout(() => callbacks.current.onSink(), SINK_DELAY);
     const land = setTimeout(() => {
       setPhase('result');
       callbacks.current.onLanded();
-    }, 200 + SINK_MS + 700);
+    }, SINK_DELAY + SINK_MS + 700);
     return () => {
+      clearTimeout(tint);
       clearTimeout(start);
       clearTimeout(land);
     };
   }, []);
 
   const gain = tier.points * 10;
+  const tierVars = { '--tier-color': tier.color } as CSSProperties;
 
   if (phase === 'result') {
     return (
       <div className="stage stage-float">
-        <div className="float-text">
+        <div className="float-text" style={tierVars}>
           <p className="kicker">You reached</p>
           <h2 className="result-tier-name">{tier.name}</h2>
           <p className="result-answer-name">“{answerName}”</p>
@@ -60,7 +68,14 @@ function Reveal({
     );
   }
 
-  return <div className="sinker">“{answerName}”</div>;
+  return (
+    <div
+      className={tinted ? 'sinker sinker-tinted' : 'sinker'}
+      style={tierVars}
+    >
+      “{answerName}”
+    </div>
+  );
 }
 
 export default Reveal;

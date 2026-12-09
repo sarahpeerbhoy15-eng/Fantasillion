@@ -1,16 +1,17 @@
 export type Tier = {
   name: string;
   points: number;
-  line: string; // short comment shown on the result screen
+  color: string; // the tier's signature colour
+  line: string;  // short comment shown on the result screen
 };
 
 export const TIERS: Tier[] = [
-  { name: 'Muggle', points: 10, line: 'The answer everyone reaches for.' },
-  { name: 'Squib', points: 15, line: 'Familiar, but not quite everyone’s first thought.' },
-  { name: "Prefect's Pick", points: 30, line: 'A tidy, respectable find.' },
-  { name: 'Wizard', points: 60, line: 'Few would have reached for that one.' },
-  { name: 'Auror', points: 85, line: 'Seriously obscure. You’ve done your reading.' },
-  { name: 'The Chosen One', points: 100, line: 'Almost nobody thinks of this. Legendary.' },
+  { name: 'Muggle', points: 10, color: '#B8BDC7', line: 'The answer everyone reaches for.' },
+  { name: 'Squib', points: 15, color: '#FFF04D', line: 'Familiar, but not quite everyone’s first thought.' },
+  { name: "Prefect's Pick", points: 30, color: '#3FA2FF', line: 'A tidy, respectable find.' },
+  { name: 'Wizard', points: 60, color: '#FF4A4A', line: 'Few would have reached for that one.' },
+  { name: 'Auror', points: 85, color: '#B36BFF', line: 'Seriously obscure. You’ve done your reading.' },
+  { name: 'The Chosen One', points: 100, color: '#FFC400', line: 'Almost nobody thinks of this. Legendary.' },
 ];
 
 export function getTier(percentile: number): Tier {

@@ -245,7 +245,7 @@ main {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-/* ---------- Tier lines: floating labels in a centred lane ---------- */
+/* ---------- Tier lines: floating labels that light up as you pass ---------- */
 .tier-zone {
   position: absolute;
   z-index: 1;
@@ -276,8 +276,12 @@ main {
   left: 0;
   right: 0;
   top: 0;
-  border-top: 2px dashed rgba(255, 255, 255, 0.85);
-  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.5));
+  border-top: 2px dashed rgba(255, 255, 255, 0.7);
+  filter:
+    drop-shadow(0 0 0 transparent)
+    drop-shadow(0 0 2px rgba(0, 0, 0, 0.45))
+    brightness(1);
+  transition: border-color 0.4s ease;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
 }
@@ -291,20 +295,46 @@ main {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--cream);
+  color: rgba(255, 246, 220, 0.85);
   text-shadow: var(--float-shadow);
+  transition: color 0.4s ease, text-shadow 0.4s ease;
   animation: label-bob 4.2s ease-in-out infinite;
 }
 @keyframes label-bob {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-6px); }
 }
-.tier-hit::before {
-  border-top: 3px dashed var(--honey-light);
+.tier-hit span { font-size: 1.05rem; }
+
+/* once the camera passes a line, it lights up in its own colour */
+.tier-line.lit::before {
+  border-top-color: var(--tier-color);
+  filter:
+    drop-shadow(0 0 7px var(--tier-color))
+    drop-shadow(0 0 2px rgba(0, 0, 0, 0.45))
+    brightness(1);
+  animation: line-flash 1s ease-out;
 }
-.tier-hit span {
-  color: var(--honey-light);
-  font-size: 1.05rem;
+.tier-line.lit span {
+  color: var(--tier-color);
+  text-shadow:
+    0 0 10px var(--tier-color),
+    0 0 24px var(--tier-color),
+    0 2px 3px rgba(0, 0, 0, 0.7);
+}
+@keyframes line-flash {
+  0% {
+    filter:
+      drop-shadow(0 0 20px var(--tier-color))
+      drop-shadow(0 0 6px var(--tier-color))
+      brightness(1.7);
+  }
+  100% {
+    filter:
+      drop-shadow(0 0 7px var(--tier-color))
+      drop-shadow(0 0 2px rgba(0, 0, 0, 0.45))
+      brightness(1);
+  }
 }
 
 /* ---------- Question box: small, pastel, feathered edges ---------- */
@@ -396,18 +426,31 @@ main {
   margin-top: -1.5rem;
   transform: translateX(-50%);
   padding: 0.4rem 1.2rem;
-  color: #4a3513;
-  background: linear-gradient(180deg, var(--honey-light) 0%, var(--honey) 100%);
   font-family: var(--font-heading);
   font-size: 1.3rem;
   font-weight: 700;
-  border: 1.5px solid rgba(196, 146, 40, 0.7);
-  border-radius: 16px;
   white-space: nowrap;
-  box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border-radius: 16px;
+  /* neutral state: cream text on dark warm glass */
+  color: var(--cream);
+  background: rgba(38, 28, 12, 0.92);
+  border: 2px solid rgba(255, 246, 220, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  transition:
+    color 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.45s ease,
+    text-shadow 0.45s ease;
   animation: sway 1.4s ease-in-out infinite;
+}
+/* it turns its tier colour before it starts to sink */
+.sinker-tinted {
+  color: var(--tier-color);
+  border-color: var(--tier-color);
+  text-shadow: 0 0 10px var(--tier-color);
+  box-shadow:
+    0 0 18px var(--tier-color),
+    0 6px 18px rgba(0, 0, 0, 0.4);
 }
 @keyframes sway {
   0%, 100% { transform: translateX(-50%) rotate(-2deg); }
@@ -465,6 +508,15 @@ main {
 }
 .stage-float .tier-comment { margin-bottom: 0; }
 .stage-float .top-answer { margin: 0.75rem 0 0; }
+
+/* the tier name wears its tier colour */
+.stage-float .result-tier-name {
+  color: var(--tier-color, var(--cream));
+  text-shadow:
+    0 0 20px var(--tier-color, transparent),
+    0 0 44px var(--tier-color, transparent),
+    var(--float-shadow);
+}
 
 .result-tier-name {
   font-size: clamp(2.6rem, 10vw, 4rem);
@@ -528,7 +580,7 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .world, .tier-world, .ruler-track { transition: none !important; }
   .stage, .stage-question, .stage-float, .float-text, .timer-low, .sinker,
-  .tier-line span {
+  .tier-line span, .tier-line.lit::before {
     animation: none;
   }
 }
